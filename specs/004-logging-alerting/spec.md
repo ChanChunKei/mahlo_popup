@@ -27,6 +27,10 @@ As a system administrator, I want to receive an email alert when a critical fail
 **Why this priority**: Minimizes downtime for critical process failures.
 **Independent Test**: Trigger a test email using `set_up_alert()` and verify receipt in the target inbox.
 
+**Startup notification (#8)**: When no other instance is running, show system uptime in the startup email so the
+recipient can distinguish a recent boot from a later application restart. If uptime is unavailable, still send the
+notification with the original context.
+
 ---
 
 ### User Story 3 - Audit Trail & Breadcrumbs (Priority: P3)

@@ -7,7 +7,7 @@ from traceback import format_exc as fexc
 from dev_common import exception_one_line, restart_program, get_email_body_context
 from flask_server_files.flask_app import start_flask_app
 from flask_server_files.helpers import single_instance
-from log_and_alert.email_alert import get_email_cfg_dict, set_up_alert
+from log_and_alert.email_alert import get_email_cfg_dict, send_startup_alert, set_up_alert
 from log_and_alert.log_setup import lg, program_unique_id
 from log_and_alert.program_restart_records import record_restart
 from main_window import MainWindow
@@ -48,13 +48,8 @@ try:
                 run_popup = False  # don't run the popup on the oee server
 
             else:
-                # probably running on a mahlo pc, make it known that it's starting up
-                subject = f'Mahlo Popup on lam{LAM_NUM} is starting up since no other instance is running.'
-                body = get_email_body_context(run_popup, run_server, ON_DEV_NODE, HOSTNAME)
-
-                cfg = get_email_cfg_dict(lam_num=LAM_NUM)
-                set_up_alert(cfg, subject=subject,
-                             body=body)
+                context = get_email_body_context(run_popup, run_server, ON_DEV_NODE, HOSTNAME)
+                send_startup_alert(LAM_NUM, context)
 
         if run_server and run_popup:
             # start the flask app in its own thread

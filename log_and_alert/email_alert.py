@@ -1,9 +1,28 @@
+import ctypes
 import logging
 import smtplib
 import traceback
+from datetime import timedelta
 from email.mime.text import MIMEText
 
 lg = logging.getLogger('mahlo_pdf_parser')
+
+
+def _get_system_uptime() -> str:
+    """Read elapsed time since Windows started, independent of the local clock."""
+    try:
+        get_tick_count = ctypes.WinDLL('kernel32').GetTickCount64
+        get_tick_count.restype = ctypes.c_ulonglong
+        return str(timedelta(seconds=get_tick_count() // 1000))
+    except (AttributeError, OSError):
+        return 'unavailable'
+
+
+def send_startup_alert(lam_num: int, context: str) -> None:
+    """Include uptime when the popup starts with no other instance running."""
+    subject = f'Mahlo Popup on lam{lam_num} is starting up since no other instance is running.'
+    body = f'System uptime: {_get_system_uptime()}\n\n{context}'
+    set_up_alert(get_email_cfg_dict(lam_num=lam_num), subject=subject, body=body)
 
 
 def send_email(recipient_list: list, subject: str, body: str, sender: str, smtp_ip: str):
